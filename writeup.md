@@ -3,8 +3,6 @@
 Report of exploit.py
 Further commentary can be found in the script exploit.py
 
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!TA DOLLARIA TA KANOUME \ ESCAPE!!
-
 //////////////////////Idea
 
 Taking advantage of variadic function printf being used as printf(message); (without specifying arguement type and size)
@@ -15,7 +13,10 @@ execl("/bin/sh", "sh", NULL); which gives us a root shell because earlier the pr
 //////////////////////Workflow
 
 1. Exploit Layout and Initial Thoughts
-   Created a layout for exploit.py with placeholder values ....
+   Created a layout for exploit.py with placeholder values
+   
+
+
    We do not have much space to overwrite because the reading is bound checked, so we cannot induce a buffer overflow attack.
 
    Initially ran the program with different argv[1] inputs to get a vague idea on how the problem should be approached.
@@ -67,6 +68,27 @@ execl("/bin/sh", "sh", NULL); which gives us a root shell because earlier the pr
 
 
    clawdbot '%4$d'
+   Offset 4 did not work: Once I replaced AAAA with a raw address, alignment changed and offset is no longer 4.
+   (gdb) run `cat /tmp/payload`
+   Starting program: /usr/sbin/clawdbot `cat /tmp/payload`
+   [Thread debugging using libthread_db enabled]
+   Using host libthread_db library "/lib/i386-linux-gnu/libthread_db.so.1".
+
+   Program received signal SIGILL, Illegal instruction.
+   0x0804a39b in __evilcc_entry ()
+   (gdb) x/wx 0x804e044
+   0x804e044 <process>:    0x0804988d
+   (gdb) run a
+   The program being debugged has been started already.
+   Start it from the beginning? (y or n) y
+   Starting program: /usr/sbin/clawdbot a
+   [Thread debugging using libthread_db enabled]
+   Using host libthread_db library "/lib/i386-linux-gnu/libthread_db.so.1".
+
+   Program received signal SIGILL, Illegal instruction.
+   0x0804a39b in __evilcc_entry ()
+   (gdb) x/wx 0x804e044
+   0x804e044 <process>:    0x0804988d
 
 
 3. i achieved data exfiltration (read data from the stack i was not supposed to have read)
